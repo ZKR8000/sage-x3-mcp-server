@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sage-x3-mcp-server"
-version = "0.1.0"
-description = "Model Context Protocol (MCP) server that gives AI assistants read-only access to Sage X3 ERP data (customers, products, stock, sales and purchase orders)."
+version = "0.2.0"
+description = "MCP server that lets AI assistants query Sage X3 ERP data and, when enabled, prepare and confirm changes (sales orders, customers) with business checks and an audit log."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

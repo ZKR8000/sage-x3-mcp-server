@@ -1,0 +1,110 @@
+{
+  "manifest_version": "0.4",
+  "name": "sage-x3-mcp-server",
+  "display_name": "Sage X3 ERP",
+  "version": "0.2.0",
+  "description": "Query and update a Sage X3 ERP folder from Claude: customers, products, stock, sales and purchase orders.",
+  "long_description": "Ask Claude about your Sage X3 data in plain language: customer details, product search, stock per site, availability checks, sales and purchase orders, revenue KPIs. Optional write mode (off by default) creates sales orders and customers and cancels open orders, always in two steps: a validated preview with business checks (blocked customer, credit limit, stock, price), then an explicit confirmation. Every executed change is recorded in an audit log. A demo mode with fictitious data works without any Sage X3 licence.",
+  "author": {
+    "name": "Zakaria Guendouz",
+    "url": "https://www.linkedin.com/in/zakaria-guendouz"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZKR8000/sage-x3-mcp-server"
+  },
+  "homepage": "https://github.com/ZKR8000/sage-x3-mcp-server",
+  "documentation": "https://github.com/ZKR8000/sage-x3-mcp-server#readme",
+  "support": "https://github.com/ZKR8000/sage-x3-mcp-server/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "server/main.py"],
+      "env": {
+        "SAGEX3_BACKEND": "${user_config.backend}",
+        "SAGEX3_ALLOW_WRITES": "${user_config.allow_writes}",
+        "SAGEX3_BASE_URL": "${user_config.base_url}",
+        "SAGEX3_FOLDER": "${user_config.folder}",
+        "SAGEX3_USER": "${user_config.user}",
+        "SAGEX3_PASSWORD": "${user_config.password}",
+        "SAGEX3_VERIFY_TLS": "${user_config.verify_tls}",
+        "SAGEX3_DATA_DIR": "${user_config.data_dir}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "search_customers", "description": "Find customers by code, name or city" },
+    { "name": "get_customer", "description": "One customer with credit limit and blocked status" },
+    { "name": "search_products", "description": "Find products by reference, description or category" },
+    { "name": "get_stock", "description": "Stock per site: on hand, allocated, available" },
+    { "name": "check_availability", "description": "Can a quantity be served, and the shortfall per site" },
+    { "name": "list_sales_orders", "description": "Sales orders by customer, status and period" },
+    { "name": "get_sales_order", "description": "One sales order with its lines" },
+    { "name": "list_purchase_orders", "description": "Purchase orders by supplier and status" },
+    { "name": "sales_summary", "description": "Revenue KPIs and top customers for a period" },
+    { "name": "prepare_sales_order", "description": "Write mode: validate a new sales order and preview it" },
+    { "name": "prepare_order_cancellation", "description": "Write mode: validate the cancellation of an open order" },
+    { "name": "prepare_customer_creation", "description": "Write mode: validate a new customer and flag duplicates" },
+    { "name": "confirm_operation", "description": "Write mode: execute a prepared change after user approval" }
+  ],
+  "keywords": ["sage x3", "erp", "mcp", "sales orders", "stock", "inventory", "crm"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "python": ">=3.11" }
+  },
+  "user_config": {
+    "backend": {
+      "type": "string",
+      "title": "Data source",
+      "description": "demo = fictitious data, no Sage X3 needed. rest = a live Sage X3 folder (fill in the fields below).",
+      "default": "demo"
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "description": "Off: read-only. On: Claude can prepare sales orders, cancellations and new customers, which you confirm one by one. Every change is written to the audit log.",
+      "default": false
+    },
+    "base_url": {
+      "type": "string",
+      "title": "Sage X3 server URL (rest only)",
+      "description": "Syracuse web server, for example https://x3.mycompany.com:8124",
+      "default": ""
+    },
+    "folder": {
+      "type": "string",
+      "title": "Sage X3 endpoint / folder (rest only)",
+      "description": "For example SEED",
+      "default": ""
+    },
+    "user": {
+      "type": "string",
+      "title": "Sage X3 user (rest only)",
+      "description": "Use a dedicated user with only the rights you want Claude to have",
+      "default": ""
+    },
+    "password": {
+      "type": "string",
+      "title": "Sage X3 password (rest only)",
+      "description": "Stored by Claude Desktop in the system keychain",
+      "sensitive": true,
+      "default": ""
+    },
+    "verify_tls": {
+      "type": "boolean",
+      "title": "Verify TLS certificate",
+      "description": "Turn off only for a test server with a self-signed certificate",
+      "default": true
+    },
+    "data_dir": {
+      "type": "directory",
+      "title": "Data folder (optional)",
+      "description": "Where the audit log and the demo data are kept. Empty = .sage-x3-mcp in your home folder.",
+      "default": ""
+    }
+  }
+}

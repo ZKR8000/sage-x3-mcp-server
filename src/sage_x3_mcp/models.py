@@ -94,3 +94,47 @@ class Availability(BaseModel):
     can_serve_from_one_site: bool
     can_serve_overall: bool = Field(description="True if all sites together hold enough")
     sites: list[SiteAvailability]
+
+
+# ---------- write side ----------
+
+
+class OrderLineInput(BaseModel):
+    reference: str
+    quantity: float = Field(gt=0)
+    unit_price: float | None = Field(
+        default=None, ge=0, description="Leave empty to use the product base price"
+    )
+
+
+class SalesOrderDraft(BaseModel):
+    customer_code: str
+    lines: list[OrderLineInput] = Field(min_length=1)
+    site: str | None = Field(default=None, description="Shipping site, used for stock checks")
+    customer_reference: str | None = Field(default=None, description="Customer PO number")
+
+
+class CustomerDraft(BaseModel):
+    name: str = Field(min_length=2, max_length=60)
+    code: str | None = Field(default=None, description="Leave empty to generate the next code")
+    city: str | None = None
+    country: str = Field(default="FR", pattern=r"^[A-Z]{2}$")
+    currency: str = Field(default="EUR", pattern=r"^[A-Z]{3}$")
+    credit_limit: float = Field(default=0, ge=0)
+
+
+class PreparedOperation(BaseModel):
+    """What the assistant must show the user before asking for confirmation."""
+
+    confirmation_token: str
+    operation: str
+    summary: str
+    preview: dict
+    warnings: list[str] = Field(default_factory=list)
+    expires_at: str = Field(description="UTC time after which the token is no longer valid")
+
+
+class OperationResult(BaseModel):
+    operation: str
+    status: str = Field(description="executed, or already_executed for a repeated token")
+    record: dict

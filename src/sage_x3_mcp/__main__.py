@@ -9,8 +9,10 @@ from __future__ import annotations
 import argparse
 import sys
 
+from .audit import AuditLog
 from .backends import create_backend
 from .config import ConfigError, Settings
+from .operations import OperationStore
 from .server import create_server
 
 
@@ -25,7 +27,13 @@ def main(argv: list[str] | None = None) -> None:
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
-    server = create_server(create_backend(settings), settings.backend)
+    server = create_server(
+        create_backend(settings),
+        settings.backend,
+        allow_writes=settings.allow_writes,
+        store=OperationStore(ttl_seconds=settings.confirm_ttl),
+        audit=AuditLog(settings.audit_log_path if settings.allow_writes else None),
+    )
     if args.http:
         server.run("streamable-http", host=args.host, port=args.port)
     else:

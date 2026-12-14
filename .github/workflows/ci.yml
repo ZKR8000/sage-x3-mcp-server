@@ -24,3 +24,13 @@ jobs:
           ruff format --check .
       - name: Tests
         run: pytest -q
+
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate the Claude Desktop extension manifest
+        run: npx -y @anthropic-ai/mcpb validate manifest.json

@@ -25,8 +25,17 @@ from typing import Any
 import httpx
 
 from ..config import Settings
-from ..models import Customer, OrderLine, Product, PurchaseOrder, SalesOrder, StockLevel
-from . import NotFoundError
+from ..models import (
+    Customer,
+    CustomerDraft,
+    OrderLine,
+    Product,
+    PurchaseOrder,
+    SalesOrder,
+    SalesOrderDraft,
+    StockLevel,
+)
+from . import NotFoundError, NotSupportedError
 
 DEFAULT_MAPPING: dict[str, dict[str, Any]] = {
     "customer": {
@@ -77,6 +86,8 @@ DEFAULT_MAPPING: dict[str, dict[str, Any]] = {
             "currency": "CUR",
             "total_excl_tax": "ORDNOT",
         },
+        "site_field": "SALFCY",
+        "customer_reference_field": "CUSORDREF",
         "lines": {
             "collection": "SOHLINE",
             "reference": "ITMREF",
@@ -190,6 +201,9 @@ class RestBackend:
         rows = await self._query("product", self._search_filter("product", query), limit)
         return [Product(**self._pick("product", r)) for r in rows]
 
+    async def get_product(self, reference: str) -> Product:
+        return Product(**self._pick("product", await self._details("product", reference)))
+
     async def get_stock(self, reference: str, site: str | None) -> list[StockLevel]:
         f = self._map["stock"]["fields"]
         where = f"({f['reference']} eq '{_quote(reference)}')"
@@ -258,6 +272,74 @@ class RestBackend:
         if status:
             orders = [o for o in orders if o.status == status]
         return orders
+
+    # ---------- writes (experimental: validate on a test folder first) ----------
+
+    async def _create(self, entity: str, body: dict) -> dict:
+        conf = self._map[entity]
+        resp = await self._client.post(
+            f"/{conf['class']}",
+            params={"representation": f"{conf['representation']}.$edit"},
+            json=body,
+        )
+        if resp.status_code in (400, 422):
+            raise ValueError(f"Sage X3 rejected the record: {self._diagnoses(resp)}")
+        self._raise_for_status(resp)
+        return resp.json()
+
+    @staticmethod
+    def _diagnoses(resp: httpx.Response) -> str:
+        """X3 returns business errors in a $diagnoses array."""
+        try:
+            diags = resp.json().get("$diagnoses", [])
+        except ValueError:
+            return resp.text[:300]
+        return "; ".join(d.get("$message", "") for d in diags) or resp.text[:300]
+
+    async def create_sales_order(
+        self, draft: SalesOrderDraft, unit_prices: dict[str, float]
+    ) -> SalesOrder:
+        f = self._map["sales_order"]["fields"]
+        lc = self._map["sales_order"]["lines"]
+        body: dict[str, Any] = {
+            f["customer_code"]: draft.customer_code,
+            f["order_date"]: date.today().isoformat(),
+            lc["collection"]: [
+                {
+                    lc["reference"]: line.reference,
+                    lc["quantity"]: line.quantity,
+                    lc["unit_price"]: unit_prices[line.reference],
+                }
+                for line in draft.lines
+            ],
+        }
+        site_col = self._map["sales_order"].get("site_field")
+        if draft.site and site_col:
+            body[site_col] = draft.site
+        ref_col = self._map["sales_order"].get("customer_reference_field")
+        if draft.customer_reference and ref_col:
+            body[ref_col] = draft.customer_reference
+        return self._sales_order(await self._create("sales_order", body), with_lines=True)
+
+    async def cancel_sales_order(self, number: str, reason: str) -> SalesOrder:
+        raise NotSupportedError(
+            "Cancelling an order is not available through the X3 REST api1 in this version. "
+            "Close it in Sage X3 or through a dedicated SOAP web service."
+        )
+
+    async def create_customer(self, draft: CustomerDraft) -> Customer:
+        f = self._map["customer"]["fields"]
+        body = {
+            f["name"]: draft.name,
+            f["country"]: draft.country,
+            f["currency"]: draft.currency,
+            f["credit_limit"]: draft.credit_limit,
+        }
+        if draft.code:
+            body[f["code"]] = draft.code
+        if draft.city:
+            body[f["city"]] = draft.city
+        return self._customer(await self._create("customer", body))
 
     async def aclose(self) -> None:
         await self._client.aclose()

@@ -86,3 +86,62 @@ def test_rest_settings_require_credentials():
 
     with pytest.raises(ConfigError):
         Settings.from_env({"SAGEX3_BACKEND": "rest", "SAGEX3_BASE_URL": "https://x"})
+
+
+async def test_create_sales_order_posts_to_edit_facet():
+    from sage_x3_mcp.models import SalesOrderDraft
+
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["method"] = request.method
+        seen["path"] = request.url.path
+        seen["repr"] = request.url.params["representation"]
+        seen["body"] = __import__("json").loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "SOHNUM": "SO1",
+                "BPCORD": "C1",
+                "ORDDAT": "2026-12-14",
+                "ORDSTA": "1",
+                "CUR": "EUR",
+                "ORDNOT": 20,
+                "SOHLINE": [{"ITMREF": "A", "QTY": 2, "NETPRI": 10}],
+            },
+        )
+
+    backend = make_backend(handler)
+    draft = SalesOrderDraft(customer_code="C1", lines=[{"reference": "A", "quantity": 2}])
+    order = await backend.create_sales_order(draft, {"A": 10.0})
+    await backend.aclose()
+    assert (seen["method"], seen["path"], seen["repr"]) == (
+        "POST",
+        "/api1/x3/erp/SEED/SORDER",
+        "SOH.$edit",
+    )
+    assert seen["body"]["SOHLINE"] == [{"ITMREF": "A", "QTY": 2.0, "NETPRI": 10.0}]
+    assert order.number == "SO1" and order.lines[0].amount == 20
+
+
+async def test_x3_business_errors_are_reported():
+    from sage_x3_mcp.models import CustomerDraft
+
+    backend = make_backend(
+        lambda r: httpx.Response(
+            400,
+            json={"$diagnoses": [{"$severity": "error", "$message": "BPADDRESS: Mandatory link"}]},
+        )
+    )
+    with pytest.raises(ValueError, match="Mandatory link"):
+        await backend.create_customer(CustomerDraft(name="Test SARL"))
+    await backend.aclose()
+
+
+async def test_cancel_is_not_supported_over_rest():
+    from sage_x3_mcp.backends import NotSupportedError
+
+    backend = make_backend(lambda r: httpx.Response(500))
+    with pytest.raises(NotSupportedError):
+        await backend.cancel_sales_order("SO1", "test")
+    await backend.aclose()

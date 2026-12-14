@@ -13,24 +13,44 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__
-from .backends import NotFoundError, X3Backend
+from .audit import AuditLog
+from .backends import NotFoundError, NotSupportedError, X3Backend
 from .models import (
     Availability,
     Customer,
+    CustomerDraft,
+    OperationResult,
+    OrderLineInput,
+    PreparedOperation,
     Product,
     PurchaseOrder,
     SalesOrder,
+    SalesOrderDraft,
     SalesSummary,
     StockLevel,
 )
+from .operations import OperationError, OperationStore
+from .rules import check_cancellation, check_customer, check_sales_order
 
-INSTRUCTIONS = """\
-Read-only access to a Sage X3 ERP folder: customers, products, stock per site, sales orders
-and purchase orders. Amounts are excluding tax. Nothing can be created, modified or deleted.
-Use search tools first when you only know a name, then the get_* tools with the exact code.
+INSTRUCTIONS_READ = """\
+Access to a Sage X3 ERP folder: customers, products, stock per site, sales orders and
+purchase orders. Amounts are excluding tax. Use search tools first when you only know a
+name, then the get_* tools with the exact code.
+"""
+
+INSTRUCTIONS_WRITE = """\
+Changes are made in two steps. A prepare_* tool validates the request and returns a
+preview, warnings and a confirmation_token; nothing is written yet. Show the preview and
+every warning to the user, and call confirm_operation only after the user has explicitly
+approved this exact operation. Never confirm on your own initiative. Tokens are single use
+and expire after a few minutes.
 """
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, idempotentHint=True, openWorldHint=True)
+PREPARE = ToolAnnotations(readOnlyHint=True, idempotentHint=False, openWorldHint=True)
+COMMIT = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=True
+)
 MAX_LIMIT = 100
 T = TypeVar("T")
 
@@ -43,7 +63,7 @@ async def _safe(call: Awaitable[T]) -> T:
     """Turn expected failures into readable tool errors for the AI assistant."""
     try:
         return await call
-    except (NotFoundError, PermissionError, ValueError) as exc:
+    except (NotFoundError, NotSupportedError, PermissionError, ValueError) as exc:
         raise ToolError(str(exc)) from exc
     except httpx.TimeoutException as exc:
         raise ToolError("Sage X3 did not answer in time. Try again or narrow the query.") from exc
@@ -51,12 +71,19 @@ async def _safe(call: Awaitable[T]) -> T:
         raise ToolError(f"Sage X3 request failed: {exc}") from exc
 
 
-def create_server(backend: X3Backend, backend_name: str = "demo") -> MCPServer:
+def create_server(
+    backend: X3Backend,
+    backend_name: str = "demo",
+    *,
+    allow_writes: bool = False,
+    store: OperationStore | None = None,
+    audit: AuditLog | None = None,
+) -> MCPServer:
     mcp = MCPServer(
         name="sage-x3",
-        title="Sage X3 ERP (read-only)",
+        title="Sage X3 ERP",
         version=__version__,
-        instructions=INSTRUCTIONS,
+        instructions=INSTRUCTIONS_READ + (INSTRUCTIONS_WRITE if allow_writes else ""),
     )
 
     @mcp.tool(annotations=READ_ONLY)
@@ -165,6 +192,11 @@ def create_server(backend: X3Backend, backend_name: str = "demo") -> MCPServer:
             top_customers=top_customers,
         )
 
+    if allow_writes:
+        _register_write_tools(
+            mcp, backend, backend_name, store or OperationStore(), audit or AuditLog(None)
+        )
+
     @mcp.resource(
         "sagex3://about",
         name="about",
@@ -175,10 +207,157 @@ def create_server(backend: X3Backend, backend_name: str = "demo") -> MCPServer:
         source = (
             "fictitious demo data" if backend_name == "demo" else "a live Sage X3 folder (REST)"
         )
+        mode = (
+            "Writes are **enabled** (two-step: prepare, then confirm)."
+            if allow_writes
+            else "Writes are **disabled**: all tools are read-only."
+        )
         return (
             f"# Sage X3 MCP server {__version__}\n\n"
             f"Backend: **{backend_name}** ({source}).\n\n"
-            "All tools are read-only. Amounts are excluding tax.\n"
+            f"{mode} Amounts are excluding tax.\n"
         )
 
     return mcp
+
+
+def _register_write_tools(
+    mcp: MCPServer,
+    backend: X3Backend,
+    backend_name: str,
+    store: OperationStore,
+    audit: AuditLog,
+) -> None:
+    def prepared(op, summary: str, preview: dict, warnings: list[str]) -> PreparedOperation:
+        return PreparedOperation(
+            confirmation_token=op.token,
+            operation=op.kind,
+            summary=summary,
+            preview=preview,
+            warnings=warnings,
+            expires_at=store.expiry_iso(op),
+        )
+
+    @mcp.tool(annotations=PREPARE)
+    async def prepare_sales_order(
+        customer_code: str,
+        lines: list[OrderLineInput],
+        site: str | None = None,
+        customer_reference: str | None = None,
+    ) -> PreparedOperation:
+        """Validate a new sales order and return a preview to show the user. Checks the
+        customer (exists, not blocked, credit limit), the products, prices and stock.
+        Nothing is created until confirm_operation is called with the returned token."""
+        draft = SalesOrderDraft(
+            customer_code=customer_code,
+            lines=lines,
+            site=site,
+            customer_reference=customer_reference,
+        )
+        check = await _safe(check_sales_order(backend, draft))
+        op = store.prepare("create_sales_order", draft.model_dump(mode="json"))
+        p = check.preview
+        summary = (
+            f"Create a sales order for {p['customer']['name']} ({p['customer']['code']}): "
+            f"{len(p['lines'])} line(s), {p['total_excl_tax']:.2f} {p['currency']} excl. tax"
+        )
+        return prepared(op, summary, p, check.warnings)
+
+    @mcp.tool(annotations=PREPARE)
+    async def prepare_order_cancellation(number: str, reason: str) -> PreparedOperation:
+        """Validate the cancellation of an open sales order and return a preview.
+        Delivered or invoiced orders cannot be cancelled."""
+        if len(reason.strip()) < 5:
+            raise ToolError("Give a reason of at least 5 characters for the audit trail")
+        order = await _safe(check_cancellation(backend, number))
+        op = store.prepare(
+            "cancel_sales_order", {"number": order["number"], "reason": reason.strip()}
+        )
+        summary = (
+            f"Cancel sales order {order['number']} of customer {order['customer_code']} "
+            f"({order['total_excl_tax']:.2f} {order['currency']} excl. tax)"
+        )
+        return prepared(op, summary, {"order": order, "reason": reason.strip()}, [])
+
+    @mcp.tool(annotations=PREPARE)
+    async def prepare_customer_creation(
+        name: str,
+        code: str | None = None,
+        city: str | None = None,
+        country: str = "FR",
+        currency: str = "EUR",
+        credit_limit: float = 0,
+    ) -> PreparedOperation:
+        """Validate a new customer and return a preview. Warns about possible duplicates.
+        Country is an ISO code (FR), currency an ISO code (EUR)."""
+        try:
+            draft = CustomerDraft(
+                name=name,
+                code=code.upper() if code else None,
+                city=city,
+                country=country.upper(),
+                currency=currency.upper(),
+                credit_limit=credit_limit,
+            )
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+        warnings = await _safe(check_customer(backend, draft))
+        op = store.prepare("create_customer", draft.model_dump(mode="json"))
+        summary = f"Create customer {draft.name}" + (
+            f" with code {draft.code}" if draft.code else ""
+        )
+        return prepared(op, summary, draft.model_dump(mode="json"), warnings)
+
+    @mcp.tool(annotations=COMMIT)
+    async def confirm_operation(confirmation_token: str) -> OperationResult:
+        """Execute an operation prepared by a prepare_* tool. Call it only after the user has
+        explicitly approved the preview. Repeating a token returns the first result."""
+        try:
+            op = store.get(confirmation_token)
+        except OperationError as exc:
+            raise ToolError(str(exc)) from exc
+        if op.result is not None:
+            return OperationResult(operation=op.kind, status="already_executed", record=op.result)
+
+        try:
+            if op.kind == "create_sales_order":
+                draft = SalesOrderDraft(**op.payload)
+                # Re-check: stock, credit or the customer may have changed since preparation.
+                check = await check_sales_order(backend, draft)
+                record = await backend.create_sales_order(draft, check.unit_prices)
+            elif op.kind == "cancel_sales_order":
+                await check_cancellation(backend, op.payload["number"])
+                record = await backend.cancel_sales_order(
+                    op.payload["number"], op.payload["reason"]
+                )
+            elif op.kind == "create_customer":
+                draft = CustomerDraft(**op.payload)
+                record = await backend.create_customer(draft)
+            else:  # pragma: no cover - store only holds the kinds above
+                raise ToolError(f"Unknown operation {op.kind}")
+        except httpx.TimeoutException as exc:
+            store.discard(op)
+            await audit.record(
+                op.kind, status="uncertain", backend=backend_name, payload=op.payload
+            )
+            raise ToolError(
+                "Sage X3 did not answer in time: the operation may or may not have been "
+                "recorded. Check in Sage X3 before preparing it again."
+            ) from exc
+        except Exception as exc:
+            store.discard(op)
+            await audit.record(
+                op.kind, status="failed", backend=backend_name, payload=op.payload, error=str(exc)
+            )
+            if isinstance(exc, ToolError):
+                raise
+            if isinstance(exc, (ValueError, NotFoundError, NotSupportedError, PermissionError)):
+                raise ToolError(str(exc)) from exc
+            raise
+
+        data = record.model_dump(mode="json")
+        store.mark_executed(op, data)
+        await audit.record(
+            op.kind, status="executed", backend=backend_name, payload=op.payload, record=data
+        )
+        return OperationResult(operation=op.kind, status="executed", record=data)
