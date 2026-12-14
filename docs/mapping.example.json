@@ -1,0 +1,17 @@
+{
+  "sales_order": {
+    "representation": "ZSOH",
+    "fields": {
+      "number": "SOHNUM",
+      "customer_code": "BPCORD",
+      "order_date": "ORDDAT",
+      "status": "ORDSTA",
+      "currency": "CUR",
+      "total_excl_tax": "ORDNOT"
+    }
+  },
+  "stock": {
+    "class": "STOCK",
+    "representation": "ZSTOCK"
+  }
+}

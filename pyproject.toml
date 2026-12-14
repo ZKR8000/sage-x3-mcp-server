@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sage-x3-mcp-server"
+version = "0.1.0"
+description = "Model Context Protocol (MCP) server that gives AI assistants read-only access to Sage X3 ERP data (customers, products, stock, sales and purchase orders)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Zakaria Guendouz" }]
+requires-python = ">=3.11"
+keywords = ["mcp", "model-context-protocol", "sage-x3", "erp", "claude", "llm", "ai-agents"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  "Intended Audience :: Developers",
+]
+dependencies = [
+  "mcp>=2.3,<3",
+  "httpx>=0.27",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[project.scripts]
+sage-x3-mcp = "sage_x3_mcp.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sage_x3_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

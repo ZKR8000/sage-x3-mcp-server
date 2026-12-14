@@ -1,0 +1,902 @@
+{
+ "_note": "Fictitious demo data. Any resemblance to real companies is coincidental.",
+ "customers": [
+  {
+   "code": "C0001",
+   "name": "Boulangeries Martin",
+   "city": "Lyon",
+   "country": "FR",
+   "currency": "EUR",
+   "credit_limit": 50000,
+   "blocked": false
+  },
+  {
+   "code": "C0002",
+   "name": "Garage du Centre",
+   "city": "Nantes",
+   "country": "FR",
+   "currency": "EUR",
+   "credit_limit": 20000,
+   "blocked": false
+  },
+  {
+   "code": "C0003",
+   "name": "Hôtel Les Tilleuls",
+   "city": "Annecy",
+   "country": "FR",
+   "currency": "EUR",
+   "credit_limit": 35000,
+   "blocked": false
+  },
+  {
+   "code": "C0004",
+   "name": "Atlas Distribution",
+   "city": "Casablanca",
+   "country": "MA",
+   "currency": "EUR",
+   "credit_limit": 80000,
+   "blocked": false
+  },
+  {
+   "code": "C0005",
+   "name": "Nordic Outdoor AB",
+   "city": "Göteborg",
+   "country": "SE",
+   "currency": "EUR",
+   "credit_limit": 60000,
+   "blocked": false
+  },
+  {
+   "code": "C0006",
+   "name": "Pharmacie de la Gare",
+   "city": "Rennes",
+   "country": "FR",
+   "currency": "EUR",
+   "credit_limit": 15000,
+   "blocked": true
+  },
+  {
+   "code": "C0007",
+   "name": "Cafés Rivoli",
+   "city": "Paris",
+   "country": "FR",
+   "currency": "EUR",
+   "credit_limit": 25000,
+   "blocked": false
+  },
+  {
+   "code": "C0008",
+   "name": "Iberia Sports SL",
+   "city": "Valencia",
+   "country": "ES",
+   "currency": "EUR",
+   "credit_limit": 45000,
+   "blocked": false
+  }
+ ],
+ "products": [
+  {
+   "reference": "PRD-1001",
+   "description": "Carton d'emballage 40x30x20",
+   "category": "EMBALLAGE",
+   "unit": "UN",
+   "base_price": 0.85
+  },
+  {
+   "reference": "PRD-1002",
+   "description": "Palette bois EUR 1200x800",
+   "category": "LOGISTIQUE",
+   "unit": "UN",
+   "base_price": 11.5
+  },
+  {
+   "reference": "PRD-1003",
+   "description": "Film étirable 23 µm, rouleau 300 m",
+   "category": "EMBALLAGE",
+   "unit": "UN",
+   "base_price": 14.9
+  },
+  {
+   "reference": "PRD-2001",
+   "description": "Scanner code-barres sans fil",
+   "category": "MATERIEL",
+   "unit": "UN",
+   "base_price": 189.0
+  },
+  {
+   "reference": "PRD-2002",
+   "description": "Imprimante d'étiquettes thermique",
+   "category": "MATERIEL",
+   "unit": "UN",
+   "base_price": 349.0
+  },
+  {
+   "reference": "PRD-2003",
+   "description": "Rouleau d'étiquettes 100x150, 500 u.",
+   "category": "CONSOMMABLE",
+   "unit": "UN",
+   "base_price": 9.4
+  },
+  {
+   "reference": "PRD-3001",
+   "description": "Gants de manutention, taille 9",
+   "category": "EPI",
+   "unit": "PAIRE",
+   "base_price": 3.2
+  },
+  {
+   "reference": "PRD-3002",
+   "description": "Chaussures de sécurité S3, taille 42",
+   "category": "EPI",
+   "unit": "PAIRE",
+   "base_price": 54.0
+  },
+  {
+   "reference": "PRD-4001",
+   "description": "Transpalette manuel 2,5 t",
+   "category": "MATERIEL",
+   "unit": "UN",
+   "base_price": 420.0
+  },
+  {
+   "reference": "PRD-4002",
+   "description": "Rayonnage métallique 5 niveaux",
+   "category": "MOBILIER",
+   "unit": "UN",
+   "base_price": 265.0
+  }
+ ],
+ "stock": [
+  {
+   "reference": "PRD-1001",
+   "site": "FR011",
+   "on_hand": 300.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-1001",
+   "site": "FR012",
+   "on_hand": 0.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-1002",
+   "site": "FR011",
+   "on_hand": 12.0,
+   "allocated": 5.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-1002",
+   "site": "FR012",
+   "on_hand": 12.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-1003",
+   "site": "FR011",
+   "on_hand": 300.0,
+   "allocated": 60.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-1003",
+   "site": "FR012",
+   "on_hand": 0.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2001",
+   "site": "FR011",
+   "on_hand": 75.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2001",
+   "site": "FR012",
+   "on_hand": 0.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2002",
+   "site": "FR011",
+   "on_hand": 12.0,
+   "allocated": 5.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2002",
+   "site": "FR012",
+   "on_hand": 120.0,
+   "allocated": 60.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2003",
+   "site": "FR011",
+   "on_hand": 0.0,
+   "allocated": 0.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-2003",
+   "site": "FR012",
+   "on_hand": 12.0,
+   "allocated": 12.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-3001",
+   "site": "FR011",
+   "on_hand": 75.0,
+   "allocated": 5.0,
+   "unit": "PAIRE"
+  },
+  {
+   "reference": "PRD-3001",
+   "site": "FR012",
+   "on_hand": 75.0,
+   "allocated": 60.0,
+   "unit": "PAIRE"
+  },
+  {
+   "reference": "PRD-3002",
+   "site": "FR011",
+   "on_hand": 40.0,
+   "allocated": 0.0,
+   "unit": "PAIRE"
+  },
+  {
+   "reference": "PRD-3002",
+   "site": "FR012",
+   "on_hand": 650.0,
+   "allocated": 5.0,
+   "unit": "PAIRE"
+  },
+  {
+   "reference": "PRD-4001",
+   "site": "FR011",
+   "on_hand": 300.0,
+   "allocated": 25.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-4001",
+   "site": "FR012",
+   "on_hand": 40.0,
+   "allocated": 10.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-4002",
+   "site": "FR011",
+   "on_hand": 12.0,
+   "allocated": 5.0,
+   "unit": "UN"
+  },
+  {
+   "reference": "PRD-4002",
+   "site": "FR012",
+   "on_hand": 650.0,
+   "allocated": 10.0,
+   "unit": "UN"
+  }
+ ],
+ "sales_orders": [
+  {
+   "number": "SOH-260015",
+   "customer_code": "C0007",
+   "order_date": "2026-09-01",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 19780.0,
+   "lines": [
+    {
+     "reference": "PRD-2002",
+     "description": "Imprimante d'étiquettes thermique",
+     "quantity": 50.0,
+     "unit_price": 349.0,
+     "amount": 17450.0
+    },
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 2.0,
+     "unit_price": 420.0,
+     "amount": 840.0
+    },
+    {
+     "reference": "PRD-1003",
+     "description": "Film étirable 23 µm, rouleau 300 m",
+     "quantity": 100.0,
+     "unit_price": 14.9,
+     "amount": 1490.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260002",
+   "customer_code": "C0007",
+   "order_date": "2026-09-06",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 8423.0,
+   "lines": [
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 20.0,
+     "unit_price": 420.0,
+     "amount": 8400.0
+    },
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 2.0,
+     "unit_price": 11.5,
+     "amount": 23.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260018",
+   "customer_code": "C0002",
+   "order_date": "2026-09-08",
+   "status": "delivered",
+   "currency": "EUR",
+   "total_excl_tax": 13543.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 2.0,
+     "unit_price": 11.5,
+     "amount": 23.0
+    },
+    {
+     "reference": "PRD-4002",
+     "description": "Rayonnage métallique 5 niveaux",
+     "quantity": 50.0,
+     "unit_price": 265.0,
+     "amount": 13250.0
+    },
+    {
+     "reference": "PRD-3002",
+     "description": "Chaussures de sécurité S3, taille 42",
+     "quantity": 5.0,
+     "unit_price": 54.0,
+     "amount": 270.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260001",
+   "customer_code": "C0001",
+   "order_date": "2026-09-14",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 585.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 10.0,
+     "unit_price": 11.5,
+     "amount": 115.0
+    },
+    {
+     "reference": "PRD-2003",
+     "description": "Rouleau d'étiquettes 100x150, 500 u.",
+     "quantity": 50.0,
+     "unit_price": 9.4,
+     "amount": 470.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260011",
+   "customer_code": "C0005",
+   "order_date": "2026-09-18",
+   "status": "delivered",
+   "currency": "EUR",
+   "total_excl_tax": 27.25,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 2.0,
+     "unit_price": 11.5,
+     "amount": 23.0
+    },
+    {
+     "reference": "PRD-1001",
+     "description": "Carton d'emballage 40x30x20",
+     "quantity": 5.0,
+     "unit_price": 0.85,
+     "amount": 4.25
+    }
+   ]
+  },
+  {
+   "number": "SOH-260009",
+   "customer_code": "C0007",
+   "order_date": "2026-09-28",
+   "status": "delivered",
+   "currency": "EUR",
+   "total_excl_tax": 556.0,
+   "lines": [
+    {
+     "reference": "PRD-3001",
+     "description": "Gants de manutention, taille 9",
+     "quantity": 5.0,
+     "unit_price": 3.2,
+     "amount": 16.0
+    },
+    {
+     "reference": "PRD-3002",
+     "description": "Chaussures de sécurité S3, taille 42",
+     "quantity": 10.0,
+     "unit_price": 54.0,
+     "amount": 540.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260010",
+   "customer_code": "C0007",
+   "order_date": "2026-10-02",
+   "status": "delivered",
+   "currency": "EUR",
+   "total_excl_tax": 28012.0,
+   "lines": [
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 50.0,
+     "unit_price": 420.0,
+     "amount": 21000.0
+    },
+    {
+     "reference": "PRD-2002",
+     "description": "Imprimante d'étiquettes thermique",
+     "quantity": 20.0,
+     "unit_price": 349.0,
+     "amount": 6980.0
+    },
+    {
+     "reference": "PRD-3001",
+     "description": "Gants de manutention, taille 9",
+     "quantity": 10.0,
+     "unit_price": 3.2,
+     "amount": 32.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260008",
+   "customer_code": "C0001",
+   "order_date": "2026-10-05",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 26500.0,
+   "lines": [
+    {
+     "reference": "PRD-4002",
+     "description": "Rayonnage métallique 5 niveaux",
+     "quantity": 100.0,
+     "unit_price": 265.0,
+     "amount": 26500.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260005",
+   "customer_code": "C0007",
+   "order_date": "2026-10-29",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 196.0,
+   "lines": [
+    {
+     "reference": "PRD-1003",
+     "description": "Film étirable 23 µm, rouleau 300 m",
+     "quantity": 10.0,
+     "unit_price": 14.9,
+     "amount": 149.0
+    },
+    {
+     "reference": "PRD-2003",
+     "description": "Rouleau d'étiquettes 100x150, 500 u.",
+     "quantity": 5.0,
+     "unit_price": 9.4,
+     "amount": 47.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260013",
+   "customer_code": "C0008",
+   "order_date": "2026-11-10",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 1150.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 100.0,
+     "unit_price": 11.5,
+     "amount": 1150.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260017",
+   "customer_code": "C0003",
+   "order_date": "2026-11-16",
+   "status": "delivered",
+   "currency": "EUR",
+   "total_excl_tax": 123.5,
+   "lines": [
+    {
+     "reference": "PRD-1001",
+     "description": "Carton d'emballage 40x30x20",
+     "quantity": 10.0,
+     "unit_price": 0.85,
+     "amount": 8.5
+    },
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 10.0,
+     "unit_price": 11.5,
+     "amount": 115.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260003",
+   "customer_code": "C0005",
+   "order_date": "2026-11-20",
+   "status": "open",
+   "currency": "EUR",
+   "total_excl_tax": 26878.0,
+   "lines": [
+    {
+     "reference": "PRD-4002",
+     "description": "Rayonnage métallique 5 niveaux",
+     "quantity": 100.0,
+     "unit_price": 265.0,
+     "amount": 26500.0
+    },
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 2.0,
+     "unit_price": 189.0,
+     "amount": 378.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260007",
+   "customer_code": "C0007",
+   "order_date": "2026-11-21",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 972.3,
+   "lines": [
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 5.0,
+     "unit_price": 189.0,
+     "amount": 945.0
+    },
+    {
+     "reference": "PRD-2003",
+     "description": "Rouleau d'étiquettes 100x150, 500 u.",
+     "quantity": 2.0,
+     "unit_price": 9.4,
+     "amount": 18.8
+    },
+    {
+     "reference": "PRD-1001",
+     "description": "Carton d'emballage 40x30x20",
+     "quantity": 10.0,
+     "unit_price": 0.85,
+     "amount": 8.5
+    }
+   ]
+  },
+  {
+   "number": "SOH-260016",
+   "customer_code": "C0005",
+   "order_date": "2026-11-21",
+   "status": "open",
+   "currency": "EUR",
+   "total_excl_tax": 2160.0,
+   "lines": [
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 5.0,
+     "unit_price": 189.0,
+     "amount": 945.0
+    },
+    {
+     "reference": "PRD-1003",
+     "description": "Film étirable 23 µm, rouleau 300 m",
+     "quantity": 50.0,
+     "unit_price": 14.9,
+     "amount": 745.0
+    },
+    {
+     "reference": "PRD-2003",
+     "description": "Rouleau d'étiquettes 100x150, 500 u.",
+     "quantity": 50.0,
+     "unit_price": 9.4,
+     "amount": 470.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260004",
+   "customer_code": "C0002",
+   "order_date": "2026-11-24",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 3803.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 2.0,
+     "unit_price": 11.5,
+     "amount": 23.0
+    },
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 20.0,
+     "unit_price": 189.0,
+     "amount": 3780.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260012",
+   "customer_code": "C0004",
+   "order_date": "2026-11-27",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 21639.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 50.0,
+     "unit_price": 11.5,
+     "amount": 575.0
+    },
+    {
+     "reference": "PRD-3001",
+     "description": "Gants de manutention, taille 9",
+     "quantity": 20.0,
+     "unit_price": 3.2,
+     "amount": 64.0
+    },
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 50.0,
+     "unit_price": 420.0,
+     "amount": 21000.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260006",
+   "customer_code": "C0007",
+   "order_date": "2026-11-29",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 4135.5,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 5.0,
+     "unit_price": 11.5,
+     "amount": 57.5
+    },
+    {
+     "reference": "PRD-1003",
+     "description": "Film étirable 23 µm, rouleau 300 m",
+     "quantity": 20.0,
+     "unit_price": 14.9,
+     "amount": 298.0
+    },
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 20.0,
+     "unit_price": 189.0,
+     "amount": 3780.0
+    }
+   ]
+  },
+  {
+   "number": "SOH-260014",
+   "customer_code": "C0007",
+   "order_date": "2026-12-08",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 1975.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 20.0,
+     "unit_price": 11.5,
+     "amount": 230.0
+    },
+    {
+     "reference": "PRD-2002",
+     "description": "Imprimante d'étiquettes thermique",
+     "quantity": 5.0,
+     "unit_price": 349.0,
+     "amount": 1745.0
+    }
+   ]
+  }
+ ],
+ "purchase_orders": [
+  {
+   "number": "POH-260001",
+   "supplier_code": "F0003",
+   "order_date": "2026-11-24",
+   "status": "received",
+   "currency": "EUR",
+   "total_excl_tax": 4945.0,
+   "lines": [
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 10.0,
+     "unit_price": 420.0,
+     "amount": 4200.0
+    },
+    {
+     "reference": "PRD-1003",
+     "description": "Film étirable 23 µm, rouleau 300 m",
+     "quantity": 50.0,
+     "unit_price": 14.9,
+     "amount": 745.0
+    }
+   ]
+  },
+  {
+   "number": "POH-260002",
+   "supplier_code": "F0003",
+   "order_date": "2026-09-28",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 6980.0,
+   "lines": [
+    {
+     "reference": "PRD-2002",
+     "description": "Imprimante d'étiquettes thermique",
+     "quantity": 20.0,
+     "unit_price": 349.0,
+     "amount": 6980.0
+    }
+   ]
+  },
+  {
+   "number": "POH-260003",
+   "supplier_code": "F0001",
+   "order_date": "2026-10-18",
+   "status": "open",
+   "currency": "EUR",
+   "total_excl_tax": 1110.0,
+   "lines": [
+    {
+     "reference": "PRD-4001",
+     "description": "Transpalette manuel 2,5 t",
+     "quantity": 2.0,
+     "unit_price": 420.0,
+     "amount": 840.0
+    },
+    {
+     "reference": "PRD-3002",
+     "description": "Chaussures de sécurité S3, taille 42",
+     "quantity": 5.0,
+     "unit_price": 54.0,
+     "amount": 270.0
+    }
+   ]
+  },
+  {
+   "number": "POH-260004",
+   "supplier_code": "F0001",
+   "order_date": "2026-10-14",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 13250.0,
+   "lines": [
+    {
+     "reference": "PRD-4002",
+     "description": "Rayonnage métallique 5 niveaux",
+     "quantity": 50.0,
+     "unit_price": 265.0,
+     "amount": 13250.0
+    }
+   ]
+  },
+  {
+   "number": "POH-260005",
+   "supplier_code": "F0003",
+   "order_date": "2026-09-29",
+   "status": "open",
+   "currency": "EUR",
+   "total_excl_tax": 1150.0,
+   "lines": [
+    {
+     "reference": "PRD-1002",
+     "description": "Palette bois EUR 1200x800",
+     "quantity": 100.0,
+     "unit_price": 11.5,
+     "amount": 1150.0
+    }
+   ]
+  },
+  {
+   "number": "POH-260006",
+   "supplier_code": "F0001",
+   "order_date": "2026-09-30",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 8.5,
+   "lines": [
+    {
+     "reference": "PRD-1001",
+     "description": "Carton d'emballage 40x30x20",
+     "quantity": 10.0,
+     "unit_price": 0.85,
+     "amount": 8.5
+    }
+   ]
+  },
+  {
+   "number": "POH-260007",
+   "supplier_code": "F0003",
+   "order_date": "2026-10-01",
+   "status": "invoiced",
+   "currency": "EUR",
+   "total_excl_tax": 3645.0,
+   "lines": [
+    {
+     "reference": "PRD-3002",
+     "description": "Chaussures de sécurité S3, taille 42",
+     "quantity": 50.0,
+     "unit_price": 54.0,
+     "amount": 2700.0
+    },
+    {
+     "reference": "PRD-2001",
+     "description": "Scanner code-barres sans fil",
+     "quantity": 5.0,
+     "unit_price": 189.0,
+     "amount": 945.0
+    }
+   ]
+  }
+ ]
+}
