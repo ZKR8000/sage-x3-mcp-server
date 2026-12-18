@@ -18,6 +18,7 @@ You:     Yes.
 Claude:  → confirm_operation(token)
          Created sales order SOH-260019 (open). 20 units reserved on FR011.
 ```
+[![M8ven Score](https://m8ven.ai/badge/mcp/zkr8000-sage-x3-mcp-server-c7d422?v=a6460966ce3bcd5c27322d71d7c6f38c)](https://m8ven.ai/mcp/zkr8000-sage-x3-mcp-server-c7d422?s=readme)
 
 ## Install in Claude Desktop (one click)
 
